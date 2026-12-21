@@ -1,4 +1,4 @@
-﻿import { useState, useRef } from "react";
+﻿import { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Mic,
@@ -8,6 +8,9 @@ import {
   Brain,
   Loader2,
   Volume2,
+  Pause,
+  Play,
+  LogOut,
 } from "lucide-react";
 import api from "../services/api";
 
@@ -15,31 +18,81 @@ function InterviewPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const config = location.state?.config || {};
+  const storedSession = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("activeInterviewSession") || "null");
+    } catch {
+      return null;
+    }
+  })();
 
-  const [interviewId, setInterviewId] = useState(null);
-  const [question, setQuestion] = useState(null);
-  const [questionNumber, setQuestionNumber] = useState(0);
+  const resumeSession = location.state?.resumeSession || storedSession;
+  const config = location.state?.config || resumeSession?.config || {};
+
+  const [interviewId, setInterviewId] = useState(resumeSession?.interviewId || null);
+  const [question, setQuestion] = useState(resumeSession?.question || null);
+  const [questionNumber, setQuestionNumber] = useState(resumeSession?.questionNumber || 0);
   const [totalQuestions, setTotalQuestions] = useState(
-    Number(config.questions || 5)
+    Number(resumeSession?.totalQuestions || config.questions || 5)
   );
 
   const safeTotal = Math.max(1, Number(totalQuestions) || 5);
   const safeCurrent = Math.max(1, Number(questionNumber) || 1);
   const progress = Math.min(100, (safeCurrent / safeTotal) * 100);
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState(resumeSession?.answer || "");
   const [difficulty, setDifficulty] = useState(
-    config.difficulty || "Easy"
+    resumeSession?.difficulty || config.difficulty || "Easy"
   );
 
   const [loading, setLoading] = useState(false);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState("");
+  const [paused, setPaused] = useState(false);
 
   const mediaRecorderRef = useRef(null);
   const streamRef = useRef(null);
   const chunksRef = useRef([]);
+  // Automatically preserve the active interview in this browser.
+  useEffect(() => {
+    if (!interviewId || !question) return;
+
+    const session = {
+      interviewId,
+      question,
+      questionNumber,
+      totalQuestions,
+      answer,
+      difficulty,
+      config,
+      savedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem("activeInterviewSession", JSON.stringify(session));
+  }, [interviewId, question, questionNumber, totalQuestions, answer, difficulty]);
+
+  const saveAndGoDashboard = () => {
+    if (recording || transcribing || loading) return;
+
+    if (!window.confirm("Save your interview progress and go to Dashboard?")) {
+      return;
+    }
+
+    window.speechSynthesis?.cancel();
+    navigate("/");
+  };
+
+  const leaveInterview = () => {
+    if (recording || transcribing || loading) return;
+
+    if (!window.confirm("Leave this interview? Your current progress will be saved so you can resume later.")) {
+      return;
+    }
+
+    window.speechSynthesis?.cancel();
+    navigate("/");
+  };
+
 
   // Start adaptive interview
   const startInterview = async () => {
@@ -56,7 +109,7 @@ function InterviewPage() {
 
       setInterviewId(response.data.interview_id);
       setQuestion(response.data.question);
-      setQuestionNumber(response.data.current_question);
+      setQuestionNumber(response.data.current_question || 1);
       setTotalQuestions(response.data.total_questions);
       setDifficulty(response.data.question.difficulty);
     } catch (err) {
@@ -195,6 +248,7 @@ function InterviewPage() {
 
       // Interview completed
       if (response.data.completed) {
+        localStorage.removeItem("activeInterviewSession");
         navigate("/results", {
           state: {
             result: response.data.result,
@@ -206,7 +260,7 @@ function InterviewPage() {
 
       // Update next adaptive question
       setQuestion(response.data.next_question);
-      setQuestionNumber(response.data.current_question);
+      setQuestionNumber(response.data.current_question || 1);
       setDifficulty(response.data.next_question.difficulty);
       setAnswer("");
     } catch (err) {
@@ -223,9 +277,9 @@ function InterviewPage() {
   // Start screen
   if (!interviewId && !loading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
-        <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-8">
-          <Brain size={45} className="text-indigo-400 mb-5" />
+      <div className="min-h-screen bg-[#171A19] text-white flex items-center justify-center p-6">
+        <div className="w-full max-w-lg bg-[#202723] border border-[#343D37] rounded-2xl p-8">
+          <Brain size={45} className="text-emerald-400 mb-5" />
 
           <h1 className="text-2xl font-bold mb-3">
             Adaptive AI Interview
@@ -249,7 +303,7 @@ function InterviewPage() {
 
           <button
             onClick={startInterview}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 py-3 rounded-xl font-semibold"
+            className="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl font-semibold"
           >
             Start Interview
           </button>
@@ -260,7 +314,7 @@ function InterviewPage() {
 
   if (loading && !question) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#171A19] text-white flex items-center justify-center">
         <Loader2 className="animate-spin mr-3" />
         Starting your interview...
       </div>
@@ -270,22 +324,75 @@ function InterviewPage() {
   if (!question) return null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-5 md:p-10">
+    <div className="min-h-screen bg-[#171A19] text-white p-5 md:p-10">
       <div className="max-w-4xl mx-auto">
 
-        <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-slate-400 hover:text-white mb-8"
-        >
-          <ArrowLeft size={18} />
-          Dashboard
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+          <button
+            onClick={saveAndGoDashboard}
+            disabled={loading || recording || transcribing}
+            className="flex items-center gap-2 text-slate-400 hover:text-white disabled:opacity-40"
+          >
+            <ArrowLeft size={18} />
+            Dashboard
+          </button>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setPaused(true)}
+              disabled={loading || recording || transcribing}
+              className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 px-4 py-2 rounded-lg disabled:opacity-40"
+            >
+              <Pause size={17} />
+              Take a Break
+            </button>
+
+            <button
+              onClick={leaveInterview}
+              disabled={loading || recording || transcribing}
+              className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 text-red-300 hover:bg-red-500/20 px-4 py-2 rounded-lg disabled:opacity-40"
+            >
+              <LogOut size={17} />
+              Leave Interview
+            </button>
+          </div>
+        </div>
+
+        {paused && (
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
+            <div className="w-full max-w-md bg-[#202723] border border-[#343D37] rounded-2xl p-8 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-amber-500/10 flex items-center justify-center mx-auto mb-5">
+                <Pause size={30} className="text-amber-300" />
+              </div>
+
+              <h2 className="text-2xl font-bold mb-3">Interview Paused</h2>
+              <p className="text-slate-400 mb-7">
+                Take your time. Your current question and answer are saved.
+              </p>
+
+              <button
+                onClick={() => setPaused(false)}
+                className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-[#07130E] py-3 rounded-xl font-bold"
+              >
+                <Play size={18} />
+                Resume Interview
+              </button>
+
+              <button
+                onClick={saveAndGoDashboard}
+                className="mt-3 w-full text-slate-400 hover:text-white py-2"
+              >
+                Go to Dashboard
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="bg-[#202723] border border-[#343D37] rounded-2xl p-6 md:p-8">
 
           <div className="flex justify-between items-center mb-6">
             <div>
-              <p className="text-indigo-400 text-sm font-semibold">
+              <p className="text-emerald-400 text-sm font-semibold">
                 ADAPTIVE INTERVIEW
               </p>
 
@@ -294,7 +401,7 @@ function InterviewPage() {
               </h1>
             </div>
 
-            <span className="bg-indigo-500/20 text-indigo-300 px-4 py-2 rounded-full text-sm">
+            <span className="bg-emerald-500/20 text-emerald-300 px-4 py-2 rounded-full text-sm">
               {difficulty}
             </span>
           </div>
@@ -306,24 +413,24 @@ function InterviewPage() {
 
             <span>
               {Math.round(
-                (questionNumber / totalQuestions) * 100
+                (safeCurrent / safeTotal) * 100
               )}%
             </span>
           </div>
 
-          <div className="w-full h-2 bg-slate-800 rounded-full mb-8">
+          <div className="w-full h-2 bg-[#2A332E] rounded-full mb-8">
             <div
-              className="h-2 bg-indigo-500 rounded-full transition-all"
+              className="h-2 bg-emerald-500 rounded-full transition-all"
               style={{
                 width: `${
-                  (questionNumber / totalQuestions) * 100
+                  (safeCurrent / safeTotal) * 100
                 }%`,
               }}
             />
           </div>
 
-          <div className="bg-slate-800/70 rounded-xl p-6 mb-6">
-            <p className="text-sm text-indigo-300 mb-3">
+          <div className="bg-[#2A332E]/70 rounded-xl p-6 mb-6">
+            <p className="text-sm text-emerald-300 mb-3">
               QUESTION {questionNumber}
             </p>
 
@@ -333,7 +440,7 @@ function InterviewPage() {
 
             <button
               onClick={speakQuestion}
-              className="mt-5 flex items-center gap-2 text-indigo-300 hover:text-indigo-200"
+              className="mt-5 flex items-center gap-2 text-emerald-300 hover:text-emerald-200"
             >
               <Volume2 size={19} />
               Listen to Question
@@ -349,7 +456,7 @@ function InterviewPage() {
             onChange={(e) => setAnswer(e.target.value)}
             placeholder="Type your answer here or record your voice..."
             rows={7}
-            className="w-full bg-slate-800 border border-slate-700 rounded-xl p-4 outline-none focus:border-indigo-500 resize-none"
+            className="w-full bg-[#2A332E] border border-[#3C4840] rounded-xl p-4 outline-none focus:border-indigo-500 resize-none"
             disabled={loading || transcribing}
           />
 
@@ -375,7 +482,7 @@ function InterviewPage() {
             )}
 
             {transcribing && (
-              <span className="flex items-center gap-2 text-indigo-300">
+              <span className="flex items-center gap-2 text-emerald-300">
                 <Loader2 className="animate-spin" size={18} />
                 Transcribing audio...
               </span>
@@ -398,7 +505,7 @@ function InterviewPage() {
                 recording ||
                 !answer.trim()
               }
-              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-7 py-3 rounded-xl font-semibold"
+              className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-7 py-3 rounded-xl font-semibold"
             >
               {loading ? (
                 <>
@@ -427,4 +534,8 @@ function InterviewPage() {
 }
 
 export default InterviewPage;
+
+
+
+
 

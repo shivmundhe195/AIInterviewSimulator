@@ -1,1 +1,221 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #F3F4F2;
+  background: #171A19;
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: #F3F4F2;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(16,185,129,.07), transparent 38%),
+    #171A19;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  transition: background-color .2s ease, border-color .2s ease,
+              color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+::selection {
+  color: #ffffff;
+  background: #059669;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #171A19;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3C4840;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #10B981;
+}
+
+/* Charcoal surfaces */
+.bg-slate-950 { background-color: #171A19 !important; }
+.bg-slate-900 { background-color: #202723 !important; }
+.bg-slate-800 { background-color: #2A332E !important; }
+.bg-slate-800\/70 { background-color: rgba(37,45,40,.85) !important; }
+
+.border-slate-800 { border-color: #343D37 !important; }
+.border-slate-700 { border-color: #3C4840 !important; }
+
+/* Emerald accents */
+.text-blue-400, .text-indigo-400 { color: #34D399 !important; }
+.text-blue-300, .text-indigo-300 { color: #6EE7B7 !important; }
+.bg-blue-600, .bg-indigo-600 { background-color: #059669 !important; }
+.bg-indigo-500 { background-color: #10B981 !important; }
+
+.hover\:bg-blue-700:hover,
+.hover\:bg-indigo-700:hover {
+  background-color: #047857 !important;
+}
+
+/* Form controls */
+input, select, textarea {
+  color: #F3F4F2;
+  background-color: #1C2320;
+  border-color: #3C4840;
+  border-radius: 10px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #10B981 !important;
+  box-shadow: 0 0 0 3px rgba(16,185,129,.14);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #87918A;
+}
+
+/* Cards and panels */
+.rounded-xl, .rounded-2xl, .rounded-3xl {
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.border-slate-700:hover,
+.border-slate-800:hover {
+  border-color: #46564B !important;
+}
+
+/* Emerald focus visibility */
+button:focus-visible, a:focus-visible {
+  outline: 2px solid #10B981;
+  outline-offset: 3px;
+}
+
+/* Responsive safety */
+img, video, canvas {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Premium interview workspace polish */
+
+.interview-card,
+.setup-card,
+.result-card {
+  background: linear-gradient(145deg, #222B26, #1C2320);
+  border: 1px solid #343D37;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .14);
+}
+
+input, select, textarea {
+  transition: border-color .2s ease, box-shadow .2s ease,
+              background-color .2s ease;
+}
+
+select option {
+  background: #202723;
+  color: #F3F4F2;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+@keyframes emerald-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,.12); }
+  50% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+}
+
+.recording-indicator {
+  animation: emerald-pulse 1.5s infinite;
+}
+
+@media (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px;
+  }
+
+  button {
+    min-height: 40px;
+  }
+}
+
+/* Consistent premium surfaces across all application pages */
+main {
+  color: #F3F4F2;
+}
+
+[class*="rounded-xl"],
+[class*="rounded-2xl"] {
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+[class*="rounded-xl"]:hover,
+[class*="rounded-2xl"]:hover {
+  border-color: rgba(16, 185, 129, .22);
+}
+
+::selection {
+  background: rgba(16, 185, 129, .3);
+  color: #F3F4F2;
+}
+
+:focus-visible {
+  outline: 2px solid #10B981;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

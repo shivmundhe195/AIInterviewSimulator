@@ -18,11 +18,11 @@ function Results() {
 
   if (!result) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#171A19] text-white flex items-center justify-center">
         <div>
           <h2 className="text-2xl mb-4">Results Not Available</h2>
           <button onClick={() => navigate("/")}
-            className="bg-blue-600 px-5 py-3 rounded-lg">
+            className="bg-emerald-600 px-5 py-3 rounded-lg">
             Dashboard
           </button>
         </div>
@@ -38,7 +38,7 @@ function Results() {
   const average = result.final_score;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-6 md:p-10">
+    <div className="min-h-screen bg-[#171A19] text-white p-6 md:p-10">
       <button onClick={() => navigate("/")}
         className="flex items-center gap-2 text-slate-400 mb-8">
         <ArrowLeft size={20} /> Dashboard
@@ -47,7 +47,7 @@ function Results() {
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
           <Trophy size={48} className="text-yellow-400 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-blue-400">
+          <h1 className="text-3xl font-bold text-emerald-400">
             Interview Results
           </h1>
           <p className="text-slate-400 mt-2">
@@ -55,7 +55,7 @@ function Results() {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center mb-8">
+        <div className="bg-[#202723] border border-[#343D37] rounded-2xl p-8 text-center mb-8">
           <p className="text-slate-400 mb-2">Final Score</p>
           <h2 className="text-6xl font-bold text-green-400">
             {average}/10
@@ -70,7 +70,7 @@ function Results() {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 mb-8">
+        <div className="bg-[#202723] border border-[#343D37] rounded-2xl p-6 mb-8">
           <h2 className="text-xl font-bold mb-6">
             Question-wise Performance
           </h2>
@@ -120,7 +120,7 @@ function Results() {
         <div className="space-y-6">
           {result.results.map((item, index) => (
             <div key={item.question_id}
-              className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+              className="bg-[#202723] border border-[#343D37] rounded-2xl p-6">
 
               <div className="flex justify-between gap-4 mb-4">
                 <h3 className="font-bold text-lg">
@@ -141,7 +141,7 @@ function Results() {
                   ["Clarity", item.clarity],
                   ["Explanation", item.explanation_quality],
                 ].map(([label, score]) => (
-                  <div key={label} className="bg-slate-800 p-3 rounded-lg">
+                  <div key={label} className="bg-[#2A332E] p-3 rounded-lg">
                     <p className="text-slate-400 text-sm">{label}</p>
                     <p className="text-xl font-bold">{score}/10</p>
                   </div>
@@ -150,7 +150,7 @@ function Results() {
 
               <div className="space-y-4">
                 <div>
-                  <h4 className="text-blue-400 font-semibold">AI Feedback</h4>
+                  <h4 className="text-emerald-400 font-semibold">AI Feedback</h4>
                   <p className="text-slate-300 mt-1">{item.feedback}</p>
                 </div>
 
@@ -165,7 +165,7 @@ function Results() {
                 </div>
 
                 <div>
-                  <h4 className="text-purple-400 font-semibold">Improved Answer</h4>
+                  <h4 className="text-emerald-400 font-semibold">Improved Answer</h4>
                   <p className="text-slate-300 mt-1">{item.improved_answer}</p>
                 </div>
               </div>
@@ -174,7 +174,7 @@ function Results() {
         </div>
 
         <button onClick={() => navigate("/setup")}
-          className="w-full bg-blue-600 hover:bg-blue-700 p-4 rounded-xl font-semibold mt-8">
+          className="w-full bg-emerald-600 hover:bg-emerald-500 p-4 rounded-xl font-semibold mt-8">
           Start Another Interview
         </button>
       </div>
@@ -183,4 +183,6 @@ function Results() {
 }
 
 export default Results;
+
+
 

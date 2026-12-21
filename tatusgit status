@@ -1,0 +1,15 @@
+warning: in the working copy of 'frontend/src/App.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/index.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/InterviewPage.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/InterviewSetup.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/Login.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/Results.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/pages/Signup.jsx', LF will be replaced by CRLF the next time Git touches it
+ frontend/src/App.jsx                  |  39 [32m+++++[m[31m-----[m
+ frontend/src/index.css                | 136 [32m+++++++++++++++++++++++++++++++++[m[31m-[m
+ frontend/src/pages/InterviewPage.jsx  |  19 [32m++[m[31m---[m
+ frontend/src/pages/InterviewSetup.jsx |  11 [32m+[m[31m--[m
+ frontend/src/pages/Login.jsx          |   9 [32m++[m[31m-[m
+ frontend/src/pages/Results.jsx        |   9 [32m++[m[31m-[m
+ frontend/src/pages/Signup.jsx         |   9 [32m++[m[31m-[m
+ 7 files changed, 186 insertions(+), 46 deletions(-)

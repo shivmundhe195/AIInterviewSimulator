@@ -1,7 +1,6 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Briefcase, Brain, Mic, Type, Play, Loader2 } from "lucide-react";
-import api from "../services/api";
 
 function InterviewSetup() {
   const navigate = useNavigate();
@@ -21,48 +20,19 @@ function InterviewSetup() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleStart = async (e) => {
+  const handleStart = (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
 
-    try {
-      const response = await api.post("/interview/generate", {
-        job_role: form.role,
-        category: form.category,
-        difficulty: form.difficulty,
-        count: Number(form.questions),
-      });
-
-      const { interview_id, questions } = response.data;
-
-      if (!interview_id || !questions?.length) {
-        throw new Error("Interview data is incomplete.");
-      }
-
-      navigate("/interview", {
-        state: {
-          interviewId: interview_id,
-          config: form,
-          questions,
-        },
-      });
-
-    } catch (err) {
-      console.error(err);
-      setError(
-        err.response?.data?.error ||
-        err.response?.data?.message ||
-        err.message ||
-        "Unable to generate questions."
-      );
-    } finally {
-      setLoading(false);
-    }
+    navigate("/interview", {
+      state: {
+        config: form,
+      },
+    });
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-6 md:p-10">
+    <div className="min-h-screen bg-[#171A19] text-white p-6 md:p-10">
       <button
         onClick={() => navigate("/")}
         className="flex items-center gap-2 text-slate-400 hover:text-white mb-8"
@@ -71,7 +41,7 @@ function InterviewSetup() {
       </button>
 
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold text-blue-400 mb-2">
+        <h1 className="text-3xl font-bold text-emerald-400 mb-2">
           Configure Your Interview
         </h1>
 
@@ -81,14 +51,14 @@ function InterviewSetup() {
 
         <form
           onSubmit={handleStart}
-          className="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6"
+          className="bg-[#202723] border border-[#343D37] rounded-2xl p-6 md:p-8 space-y-6"
         >
           <div>
             <label className="flex items-center gap-2 mb-2">
               <Briefcase size={18} /> Job Role
             </label>
             <select name="role" value={form.role} onChange={handleChange}
-              className="w-full bg-slate-800 rounded-lg p-3">
+              className="w-full bg-[#2A332E] rounded-lg p-3">
               {["Software Developer", "Web Developer", "Python Developer",
                 "Data Analyst", "Java Developer", "Frontend Developer",
                 "Backend Developer"].map(x => <option key={x}>{x}</option>)}
@@ -100,7 +70,7 @@ function InterviewSetup() {
               <Brain size={18} /> Interview Category
             </label>
             <select name="category" value={form.category} onChange={handleChange}
-              className="w-full bg-slate-800 rounded-lg p-3">
+              className="w-full bg-[#2A332E] rounded-lg p-3">
               {["Technical", "HR", "Behavioral", "Mixed"].map(x =>
                 <option key={x}>{x}</option>)}
             </select>
@@ -114,8 +84,8 @@ function InterviewSetup() {
                   onClick={() => setForm({ ...form, difficulty: level })}
                   className={`p-3 rounded-lg border ${
                     form.difficulty === level
-                      ? "bg-blue-600 border-blue-500"
-                      : "bg-slate-800 border-slate-700"
+                      ? "bg-emerald-600 border-blue-500"
+                      : "bg-[#2A332E] border-[#3C4840]"
                   }`}>
                   {level}
                 </button>
@@ -126,7 +96,7 @@ function InterviewSetup() {
           <div>
             <label className="block mb-2">Number of Questions</label>
             <select name="questions" value={form.questions} onChange={handleChange}
-              className="w-full bg-slate-800 rounded-lg p-3">
+              className="w-full bg-[#2A332E] rounded-lg p-3">
               {["5", "10", "15", "20"].map(x =>
                 <option key={x} value={x}>{x} Questions</option>)}
             </select>
@@ -143,8 +113,8 @@ function InterviewSetup() {
                   onClick={() => setForm({ ...form, mode: item.name })}
                   className={`flex justify-center items-center gap-2 p-4 rounded-lg border ${
                     form.mode === item.name
-                      ? "bg-blue-600 border-blue-500"
-                      : "bg-slate-800 border-slate-700"
+                      ? "bg-emerald-600 border-blue-500"
+                      : "bg-[#2A332E] border-[#3C4840]"
                   }`}>
                   {item.icon} {item.name}
                 </button>
@@ -159,7 +129,7 @@ function InterviewSetup() {
           )}
 
           <button type="submit" disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 p-4 rounded-xl font-semibold flex justify-center items-center gap-2">
+            className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 p-4 rounded-xl font-semibold flex justify-center items-center gap-2">
             {loading ? <><Loader2 className="animate-spin" /> Generating...</>
               : <><Play size={20} /> Start Interview</>}
           </button>
@@ -170,3 +140,6 @@ function InterviewSetup() {
 }
 
 export default InterviewSetup;
+
+
+

@@ -85,7 +85,7 @@ Return valid JSON only:
             format="json",
             options={
                 "temperature": 0.7,
-                "num_predict": 700
+                "num_predict": 1800
             }
         )
 
@@ -94,7 +94,10 @@ Return valid JSON only:
         if not content:
             continue
 
-        result = json.loads(content)
+        try:
+            result = json.loads(content)
+        except json.JSONDecodeError:
+            continue
 
         for item in result.get("questions", []):
 
@@ -124,4 +127,5 @@ Return valid JSON only:
         )
 
     return {"questions": all_questions[:count]}
+
 

@@ -6,6 +6,80 @@ from difflib import SequenceMatcher
 MODEL_NAME = "qwen3:4b"
 
 
+ROLE_TOPICS = {
+    "Software Developer": [
+        "Data Structures and Algorithms",
+        "Object Oriented Programming",
+        "Database Management",
+        "Operating Systems",
+        "Computer Networks",
+        "Software Engineering",
+        "Problem Solving",
+        "System Design"
+    ],
+    "Web Developer": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "REST APIs",
+        "Web Security",
+        "Responsive Design",
+        "Browser Concepts",
+        "Web Performance"
+    ],
+    "Python Developer": [
+        "Python Fundamentals",
+        "Python OOP",
+        "Decorators",
+        "Generators",
+        "Exception Handling",
+        "Django and Flask",
+        "Python Libraries",
+        "Database Integration"
+    ],
+    "Data Analyst": [
+        "SQL Queries",
+        "Excel",
+        "Power BI",
+        "Tableau",
+        "Data Cleaning",
+        "Statistics",
+        "Data Visualization",
+        "Business Intelligence"
+    ],
+    "Java Developer": [
+        "Core Java",
+        "Collections Framework",
+        "Multithreading",
+        "Exception Handling",
+        "JVM",
+        "Spring Boot",
+        "Hibernate",
+        "Database Connectivity"
+    ],
+    "Frontend Developer": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React",
+        "DOM Manipulation",
+        "State Management",
+        "Responsive Design",
+        "Frontend Performance"
+    ],
+    "Backend Developer": [
+        "REST APIs",
+        "Server Architecture",
+        "Database Design",
+        "Authentication",
+        "Authorization",
+        "Caching",
+        "Microservices",
+        "Backend Security"
+    ]
+}
+
+
 def normalize_question(question):
     question = question.lower().strip()
     question = re.sub(r"[^a-z0-9\s]", "", question)
@@ -37,6 +111,17 @@ def generate_questions(job_role, category, difficulty, count,
     all_questions = []
     used_questions = list(previous_questions or [])
 
+    role_topics = ROLE_TOPICS.get(
+        job_role,
+        [
+            f"{job_role} fundamentals",
+            f"{job_role} practical skills",
+            f"{job_role} tools and technologies",
+            f"{job_role} problem solving",
+            f"{job_role} real-world scenarios"
+        ]
+    )
+
     for attempt in range(5):
 
         remaining = count - len(all_questions)
@@ -47,31 +132,59 @@ def generate_questions(job_role, category, difficulty, count,
         prompt = f"""
 /no_think
 
-You are an expert interview question generator.
+You are a professional technical interview question generator.
 
-Generate exactly {remaining} NEW and UNIQUE interview questions.
+JOB ROLE: {job_role}
+INTERVIEW CATEGORY: {category}
+DIFFICULTY: {difficulty}
 
-Job Role: {job_role}
-Category: {category}
-Difficulty: {difficulty}
+ROLE-SPECIFIC TOPICS:
+{json.dumps(role_topics)}
 
-Previously asked questions:
+PREVIOUSLY ASKED QUESTIONS:
 {json.dumps(used_questions)}
 
-STRICT RULES:
-- Never repeat any previous question.
-- Do not create paraphrased versions of previous questions.
-- Choose different concepts and topics.
-- Keep questions relevant to the job role.
-- Questions must match the requested difficulty.
-- Return exactly {remaining} questions.
+YOUR TASK:
+Generate exactly {remaining} new interview questions.
 
-Return valid JSON only:
+STRICT REQUIREMENTS:
+
+1. Questions MUST be specifically relevant to the selected job role.
+2. Use the role-specific topics provided above.
+3. Do not generate generic programming questions for every role.
+4. Select different topics for different questions whenever possible.
+5. Do not repeat previously asked questions.
+6. Do not create paraphrased versions of previous questions.
+7. Questions must match the selected interview category.
+8. Questions must match the requested difficulty: {difficulty}.
+9. Include practical and real-world scenarios where appropriate.
+10. Do not include answers or explanations.
+11. Every question must be meaningful and professionally written.
+
+ROLE-SPECIFIC GUIDANCE:
+
+- Software Developer: focus on software engineering, DSA,
+  OOP, databases and system design.
+- Web Developer: focus on HTML, CSS, JavaScript,
+  browser concepts and web technologies.
+- Python Developer: focus on Python language,
+  Python libraries, frameworks and practical coding.
+- Data Analyst: focus on SQL, Excel, statistics,
+  dashboards and business data analysis.
+- Java Developer: focus on Core Java, JVM,
+  collections, multithreading and Spring Boot.
+- Frontend Developer: focus on React, JavaScript,
+  HTML, CSS and frontend architecture.
+- Backend Developer: focus on APIs, databases,
+  authentication, server architecture and security.
+
+Return valid JSON only in this format:
+
 {{
   "questions": [
     {{
-      "question": "A new interview question",
-      "topic": "Topic name",
+      "question": "Write a role-specific interview question",
+      "topic": "Specific topic name",
       "difficulty": "{difficulty}"
     }}
   ]
@@ -84,7 +197,7 @@ Return valid JSON only:
             think=False,
             format="json",
             options={
-                "temperature": 0.7,
+                "temperature": 0.9,
                 "num_predict": 1800
             }
         )
@@ -127,5 +240,3 @@ Return valid JSON only:
         )
 
     return {"questions": all_questions[:count]}
-
-

@@ -178,7 +178,11 @@ function Dashboard() {
           </div>
 
           <button
-            onClick={() => navigate('/setup')}
+            onClick={() => {
+                localStorage.removeItem("activeInterviewSession");
+                setActiveSession(null);
+                navigate('/setup');
+              }}
             className="flex items-center gap-3 p-3.5 text-slate-400 hover:text-white hover:bg-[#222826] rounded-xl w-full text-left"
           >
             <Mic size={19} />
@@ -276,7 +280,11 @@ function Dashboard() {
             </div>
 
             <button
-              onClick={() => navigate('/setup')}
+              onClick={() => {
+                localStorage.removeItem("activeInterviewSession");
+                setActiveSession(null);
+                navigate('/setup');
+              }}
               className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-[#07130E] px-4 py-2.5 rounded-xl font-semibold text-sm shadow-lg shadow-emerald-950/30"
             >
               <Plus size={18} />
@@ -311,7 +319,11 @@ function Dashboard() {
             </p>
 
             <button
-              onClick={() => navigate('/setup')}
+              onClick={() => {
+                localStorage.removeItem("activeInterviewSession");
+                setActiveSession(null);
+                navigate('/setup');
+              }}
               className="inline-flex items-center gap-2 bg-emerald-400 hover:bg-emerald-300 text-[#10251B] px-6 py-3 rounded-xl font-bold shadow-lg shadow-black/20"
             >
               <Plus size={19} />
@@ -343,7 +355,7 @@ function Dashboard() {
 
               <button
                 onClick={() => navigate("/interview", {
-                  state: { resumeSession: activeSession }
+                  state: { resumeSession: activeSession, mode: "resume" }
                 })}
                 className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-[#07130E] px-5 py-3 rounded-xl font-bold"
               >
@@ -454,7 +466,11 @@ function Dashboard() {
                   Complete your first interview to see your history.
                 </p>
                 <button
-                  onClick={() => navigate('/setup')}
+                  onClick={() => {
+                localStorage.removeItem("activeInterviewSession");
+                setActiveSession(null);
+                navigate('/setup');
+              }}
                   className="text-emerald-400 text-sm font-semibold hover:text-emerald-300"
                 >
                   Start your first interview →
@@ -782,4 +798,5 @@ function App() {
 }
 
 export default App
+
 

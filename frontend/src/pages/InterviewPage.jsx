@@ -26,7 +26,10 @@ function InterviewPage() {
     }
   })();
 
-  const resumeSession = location.state?.resumeSession || storedSession;
+  const isResumeMode = location.state?.mode === "resume";
+  const resumeSession = isResumeMode
+    ? (location.state?.resumeSession || storedSession)
+    : null;
   const config = location.state?.config || resumeSession?.config || {};
 
   const [interviewId, setInterviewId] = useState(resumeSession?.interviewId || null);
@@ -534,6 +537,7 @@ function InterviewPage() {
 }
 
 export default InterviewPage;
+
 
 
 

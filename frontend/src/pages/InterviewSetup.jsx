@@ -27,6 +27,7 @@ function InterviewSetup() {
     navigate("/interview", {
       state: {
         config: form,
+        mode: "new",
       },
     });
   };
@@ -140,6 +141,7 @@ function InterviewSetup() {
 }
 
 export default InterviewSetup;
+
 
 
 
